@@ -1,68 +1,83 @@
 import { useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
+import { LANG_STORAGE_KEY } from "./i18n";
 
 import MenuPage from "./pages/MenuPage";
 import WifiPage from "./pages/WifiPage";
 import DomorePage from "./pages/DomorePage";
 import TalkPage from "./pages/TalkPage";
 
-export default function App() {
-  const [page, setPage] = useState("menu");
+const NICKNAME_STORAGE_KEY = "domore_robot_nickname";
 
-  const [robotNickname, setRobotNickname] = useState("");
-  const [showIntro, setShowIntro] = useState(true);
+const ROUTE_TITLES = {
+  "/": "Domore — ROBODESK",
+  "/wifi": "WiFi Setup — Domore",
+  "/domore": "Pairing Room — Domore",
+  "/talk": "Talk with Domore's — Domore",
+};
+
+export default function App() {
+  const location = useLocation();
+  const [lang, setLang] = useState(
+    () => localStorage.getItem(LANG_STORAGE_KEY) || "en"
+  );
+  const [robotNickname, setRobotNickname] = useState(
+    () => localStorage.getItem(NICKNAME_STORAGE_KEY) || ""
+  );
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowIntro(false), 1900);
-    return () => clearTimeout(timer);
-  }, []);
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  }, [lang]);
+
+  useEffect(() => {
+    if (robotNickname) {
+      localStorage.setItem(NICKNAME_STORAGE_KEY, robotNickname);
+    } else {
+      localStorage.removeItem(NICKNAME_STORAGE_KEY);
+    }
+  }, [robotNickname]);
+
+  useEffect(() => {
+    document.title = ROUTE_TITLES[location.pathname] || "Domore — ROBODESK";
+  }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-[#080907] text-white selection:bg-emerald-300/30 selection:text-white">
-      {showIntro && (
-        <div className="opening-overlay" aria-hidden="true">
-          <div className="opening-grid" />
-          <div className="opening-scan" />
-
-          <div className="relative z-10 flex flex-col items-center gap-5 px-6 text-center">
-            <div className="opening-mark">D</div>
-            <div>
-              <p className="text-xs font-medium uppercase text-emerald-100/60">
-                Domore console
-              </p>
-              <h1 className="mt-2 text-4xl font-black leading-none text-white sm:text-6xl">
-                ROBODESK
-              </h1>
-            </div>
-            <div className="opening-progress">
-              <span />
-            </div>
-          </div>
-        </div>
-      )}
-
-      <main key={page} className="page-enter">
-        {page === "menu" && (
-          <MenuPage setPage={setPage} />
-        )}
-
-        {page === "wifi" && (
-          <WifiPage setPage={setPage} />
-        )}
-
-        {page === "domore" && (
-          <DomorePage
-            setPage={setPage}
-            setRobotNickname={setRobotNickname}
-          />
-        )}
-
-        {page === "talk" && (
-          <TalkPage
-            setPage={setPage}
-            robotNickname={robotNickname}
-          />
-        )}
-      </main>
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#080907] text-white selection:bg-emerald-300/30 selection:text-white">
+        <main key={location.pathname} className="page-enter">
+          <Routes>
+            <Route path="/" element={<MenuPage lang={lang} setLang={setLang} />} />
+            <Route path="/wifi" element={<WifiPage lang={lang} setLang={setLang} />} />
+            <Route
+              path="/domore"
+              element={
+                <DomorePage
+                  lang={lang}
+                  setLang={setLang}
+                  setRobotNickname={setRobotNickname}
+                />
+              }
+            />
+            <Route
+              path="/talk"
+              element={
+                robotNickname ? (
+                  <TalkPage
+                    lang={lang}
+                    setLang={setLang}
+                    robotNickname={robotNickname}
+                    onSwitchRobot={() => setRobotNickname("")}
+                  />
+                ) : (
+                  <Navigate to="/domore" replace />
+                )
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </MotionConfig>
   );
 }

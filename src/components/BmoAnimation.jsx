@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { COPY } from "../i18n";
 
 
 const W = 30;
@@ -9,12 +10,10 @@ const LEG = 5;
 const FULL_H = H + LEG; 
 const SPEED = 1.0;      
 const GRAV = 0.45;      
-const JUMP_V = -9;       
-const HOP_V = -4.5;      
 const GROUND_PAD = 6;    
-const PLATFORM_SEL = "h1, h2, h3, button, [data-bmo-platform]";
+const PLATFORM_SEL = "[data-bmo-platform]";
 
-export default function BmoAnimation() {
+export default function BmoAnimation({ lang = "en" }) {
   const [expression, setExpression] = useState("normal");
   const [showBubble, setShowBubble] = useState(false);
   const [message, setMessage] = useState("");
@@ -30,7 +29,6 @@ export default function BmoAnimation() {
   const groundY  = useRef(0);
   const plats    = useRef([]);
   const curPlat  = useRef(null);
-  const hopWait  = useRef(0);
   const idleTick = useRef(0);
   const legPhase = useRef(0);
   const dragFlag = useRef(false);
@@ -82,6 +80,11 @@ export default function BmoAnimation() {
     groundY.current = calcGround();
     pos.current.y = groundY.current;
     applyPos();
+
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
     scanPlatforms();
     const platIv = setInterval(scanPlatforms, 2000);
 
@@ -285,10 +288,7 @@ export default function BmoAnimation() {
 
   useEffect(() => {
     const exprs = ["normal", "happy", "blink", "wow"];
-    const msgs  = [
-      "Beep boop!", "Hi!", "Let's go!", ":D", "DOMORE!", "🤖",
-      "Hmm...", "Jalan jalan~", "Apa itu?", "Huft...", "Robot life", "Asyik~"
-    ];
+    const msgs = (COPY[lang] || COPY.en).bmoMsgs;
     const iv = setInterval(() => {
       setExpression(exprs[Math.floor(Math.random() * exprs.length)]);
       setTimeout(() => setExpression("normal"), 1500);
@@ -300,7 +300,7 @@ export default function BmoAnimation() {
       }
     }, 4000);
     return () => clearInterval(iv);
-  }, []);
+  }, [lang]);
 
   const onPtrDown = (e) => {
     dragFlag.current = true;

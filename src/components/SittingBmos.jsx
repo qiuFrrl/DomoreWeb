@@ -1,12 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { COPY } from "../i18n";
 
 const W = 30;
 const H = 36;
 const LEG = 5;
 
 function SittingBmo({ flip = false, side = "left", messageText }) {
+  const uid = useId();
+  const bodyGradId = `bmoBody-${uid}`;
+  const sideGradId = `bmoSide-${uid}`;
+  const screenGradId = `bmoScreen-${uid}`;
   const [expression, setExpression] = useState("normal");
   const [showBubble, setShowBubble] = useState(false);
   const [message, setMessage] = useState("");
@@ -138,15 +143,15 @@ function SittingBmo({ flip = false, side = "left", messageText }) {
           style={{ display: "block" }}
         >
           <defs>
-            <linearGradient id="bmoBody" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={bodyGradId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#6ee7b7" />
               <stop offset="100%" stopColor="#34d399" />
             </linearGradient>
-            <linearGradient id="bmoSide" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={sideGradId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#10b981" />
               <stop offset="100%" stopColor="#059669" />
             </linearGradient>
-            <linearGradient id="bmoScreen" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={screenGradId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#ecfdf5" />
               <stop offset="100%" stopColor="#d1fae5" />
             </linearGradient>
@@ -155,13 +160,13 @@ function SittingBmo({ flip = false, side = "left", messageText }) {
           <line x1={antennaX} y1="5.5" x2={antennaX} y2="2.5" stroke="#022c22" strokeWidth="1.2" strokeLinecap="round" />
           <circle cx={antennaX} cy="1.5" r="1.5" fill="#fbbf24" stroke="#022c22" strokeWidth="0.8" />
 
-          <rect x={sideX} y="7" width="5" height="23" rx="1.5" fill="url(#bmoSide)" stroke="#022c22" strokeWidth="1.2" />
+          <rect x={sideX} y="7" width="5" height="23" rx="1.5" fill={`url(#${sideGradId})`} stroke="#022c22" strokeWidth="1.2" />
           <line x1={sideX + 2.5} y1="10" x2={sideX + 2.5} y2="27" stroke="#022c22" strokeWidth="0.4" opacity="0.15" />
 
-          <rect x={bodyX} y="5.5" width="23" height="27" rx="3.5" fill="url(#bmoBody)" stroke="#022c22" strokeWidth="1.5" />
+          <rect x={bodyX} y="5.5" width="23" height="27" rx="3.5" fill={`url(#${bodyGradId})`} stroke="#022c22" strokeWidth="1.5" />
           <rect x={bodyX + 0.5} y="8" width="2.2" height="7" rx="1.1" fill="white" opacity="0.18" />
 
-          <rect x={screenX} y="8" width="18" height="10" rx="2" fill="url(#bmoScreen)" stroke="#022c22" strokeWidth="1" />
+          <rect x={screenX} y="8" width="18" height="10" rx="2" fill={`url(#${screenGradId})`} stroke="#022c22" strokeWidth="1" />
 
           {[10, 12, 14, 16].map((y) => (
             <line key={y} x1={scanlineX1} y1={y} x2={scanlineX2} y2={y} stroke="#022c22" strokeOpacity="0.04" strokeWidth="0.5" />
@@ -197,32 +202,18 @@ function SittingBmo({ flip = false, side = "left", messageText }) {
   );
 }
 
-const randomMsgs1 = ["Wah lagi gambar apa tuh?", "Gambarnya bagus!", "Hehehe~", "Kerennn!", "Gitu doang?", "Ayo gambar lagi!", "🤖"];
-const randomMsgs2 = ["Iya nih lagi mantau", "Wihh keren", "Wkwk", "Lagi ngapain sih?", "Hmm...", ":D", "Asyik banget"];
-
-const story1 = [
-  "Eh, lihat deh kanvas kosong di situ.",
-  "Menurutmu hari ini bakal ada gambar keren nggak?",
-  "Mungkin kali ini ada yang nggambar robot keren kayak kita?",
-  "Atau jangan-jangan cuman mau dicoret-coret doang?",
-  "Yasudah, kita duduk manis aja nonton dari sini deh."
-];
-
-const story2 = [
-  "Iya nih, masih bersih banget.",
-  "Bisa jadi! Aku udah siap jadi kritikus seni nih.",
-  "Wah, pede banget! Emang ada yang lebih keren dari kita?",
-  "Wkwk bener juga, kadang ada yang iseng doang.",
-  "Siap! Ayo yang lagi pegang mouse, tunjukkan bakatmu!"
-];
-
-export default function SittingBmos() {
+export default function SittingBmos({ lang = "en" }) {
   const [msg1, setMsg1] = useState(null);
   const [msg2, setMsg2] = useState(null);
 
   useEffect(() => {
     let active = true;
-    
+    const t = COPY[lang] || COPY.en;
+    const randomMsgs1 = t.sittingMsgs1;
+    const randomMsgs2 = t.sittingMsgs2;
+    const story1 = t.sittingStory1;
+    const story2 = t.sittingStory2;
+
     const runConversation = async () => {
       const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
       
@@ -283,7 +274,7 @@ export default function SittingBmos() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [lang]);
 
   return (
     <div className="absolute bottom-full right-1/4 md:right-80 flex items-end pointer-events-none z-20 translate-y-[2px]">

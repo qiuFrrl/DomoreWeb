@@ -20,6 +20,9 @@ export default function DuckAnimation() {
   const state3 = useRef(createDuckState(300, -1));
 
   useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
     let raf;
 
     const pickAction = (s) => {
