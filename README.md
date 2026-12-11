@@ -1,68 +1,25 @@
 # Domore Web (ROBODESK)
 
-A web console for physical **Domore** desktop companion robots. Configure your robot's WiFi, pair using a nickname and pairing code, and send live `128×64` monochrome doodles to another Domore robot's OLED display.
+**Domore Web (ROBODESK)** is a companion web console for physical **Domore** desktop robots. It lets robot owners connect their Domore to WiFi, pair it with a nickname and pairing code, and send live monochrome doodles to another Domore robot's `128×64` OLED display—with zero account or login friction.
 
-## Features
+## Key Features
 
-- **WiFi Setup (`/wifi`)** — Save 2.4 GHz WiFi credentials to Firebase Realtime Database (`robot/wifi/<encodedSsid>`) with password visibility toggle and duplicate-network detection.
-- **Pairing Room (`/domore`)** — Pair your robot using a nickname and pairing code (`robot/account/<pairCode>`) with zero account/login friction.
-- **Talk with Domore's (`/talk`)** — Look up a friend's robot by nickname, monitor its live online/offline heartbeat (2-minute timeout), and draw on a `2:1` monochrome canvas with:
-  - Brush, Eraser, Undo (`Ctrl+Z`), and Redo (`Ctrl+Y` / `Ctrl+Shift+Z`)
-  - `1–5px OLED` brush sizing and a live pixelated `128×64 OLED Preview`
-  - 1-bit `128×64` hexadecimal encoding (`pixels`) written to `robot/canvas/<targetPairCode>` (overwrites the previous frame to save robot memory)
-  - Explicit **Clear Robot Screen** action and recent target nickname chips
-- **Bilingual UI (`EN / ID`)** — Switch between English and Indonesian across all labels, validation messages, and companion dialogue.
-- **Companion Animations** — Custom SVG companions (`DomoreOledMark`, `DuckAnimation`, `WifiBmo`, `BmoAnimation`, `SittingBmos`) that respect `prefers-reduced-motion`.
+### 1. Home Console (`ROBODESK`)
+- **Quick Launchpad:** Direct access to **WiFi Setup** and **DOMORE'S** pairing & drawing.
+- **Interactive OLED Badge:** A miniature Domore OLED face that blinks and changes expression on hover or click.
+- **Bilingual Support (`EN / ID`):** Switch between English and Indonesian across all pages, status messages, and companion dialogue.
 
-## Tech Stack
+### 2. WiFi Setup
+- **Connect Your Robot:** Save your 2.4 GHz WiFi network name (SSID) and password so your Domore robot can get online.
+- **Built-in Safeguards:** Includes a password show/hide toggle, duplicate-credential detection, and clear confirmation messages.
 
-- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router (`react-router-dom`)
-- **Backend / Realtime State:** Firebase Realtime Database
-- **UI & Motion:** Lucide React, Framer Motion
+### 3. Pairing Room (`DOMORE'S`)
+- **Zero-Account Pairing:** Enter your robot's nickname and the pairing code shown on your device—no sign-up or email required.
+- **Conflict Protection:** Prevents duplicate nicknames or pairing codes from colliding with other robots.
 
-## Getting Started
-
-### 1. Install dependencies
-
-```bash
-npm install
-```
-
-### 2. Run the development server
-
-```bash
-npm run dev
-```
-
-## Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the Vite development server |
-| `npm run build` | Build the production bundle into `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint across the project |
-
-## Project Structure
-
-```text
-src/
-├── App.jsx                  # Router, language & pairing state
-├── main.jsx                 # BrowserRouter entry point
-├── firebase.js              # Firebase Realtime Database initialization
-├── i18n.js                  # EN/ID translations, RTDB key helpers, error mapping
-├── index.css                # Tailwind v4 & console animations
-├── pages/
-│   ├── MenuPage.jsx         # Home launchpad & DomoreOledMark
-│   ├── WifiPage.jsx         # WiFi configuration view
-│   ├── DomorePage.jsx       # Robot pairing room
-│   └── TalkPage.jsx         # Target lookup, 128×64 canvas & hex sender
-└── components/
-    ├── WifiForm.jsx         # WiFi credential form
-    ├── MenuCard.jsx         # Navigation cards
-    ├── LangToggle.jsx       # EN / ID language switcher
-    ├── BmoAnimation.jsx     # Interactive walking BMO companion
-    ├── SittingBmos.jsx      # Canvas-side chatting companions
-    ├── WifiBmo.jsx          # WiFi form companion
-    └── DuckAnimation.jsx    # Menu page ducklings & BMO
-```
+### 4. Talk with Domore's (Doodle Canvas)
+- **Nickname Lookup & Live Status:** Find a friend's or partner's robot by nickname, see its real-time **Online / Offline** heartbeat (active within the last 2 minutes), and pick quickly from recent targets.
+- **OLED-Matched Drawing Tools:** Sketch on a `2:1` monochrome canvas with **Brush**, **Eraser**, **Undo** (`Ctrl+Z`), **Redo** (`Ctrl+Y` / `Ctrl+Shift+Z`), and `1–5px OLED` brush sizing.
+- **Live `128×64` OLED Preview:** See a real-time pixelated preview of how your doodle will look on the physical robot's screen before sending.
+- **Memory-Friendly Delivery:** Sending a drawing converts it to a `128×64` 1-bit hexadecimal frame and overwrites the previous image on the robot to save memory.
+- **Clear Robot Screen:** Dedicated option to wipe the target robot's display when you want a blank screen.
